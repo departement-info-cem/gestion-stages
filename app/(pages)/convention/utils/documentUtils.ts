@@ -85,7 +85,10 @@ export async function generateConventionDocument(
 
     // Stage
     nombreHeuresStage: programConfig.nbHeuresMinimumStage,
-    nombreSemaineStage: programConfig.nbSemaineStage,
+    // Dates hors normes (ex. stage prolongé) : nombre de semaines calculé à partir des dates
+    nombreSemaineStage: joursOuvrables > 0
+      ? Math.round(joursOuvrables / 5)
+      : programConfig.nbSemaineStage,
     nombreHeuresSemaine: convention.heuresParSemaine,
     nombreJoursOuvrables: joursOuvrables,
     MANDAT: convention.mandat,

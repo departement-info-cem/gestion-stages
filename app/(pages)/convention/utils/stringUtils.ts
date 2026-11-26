@@ -1,15 +1,16 @@
 /**
- * Extrait le nom, prénom et matricule depuis le format "123-4567 Nom, Prénom"
+ * Extrait le nom, prénom et matricule depuis le format "123-4567 Nom, Prénom".
+ * Tolère aussi "123-4567 - Nom,Prénom" (format du formulaire H27).
  */
 export function extractStudentInfo(info: string): {
   nom: string;
   prenom: string;
   matricule: string;
 } {
-  const parts = info.trim().split(" ");
-  const matricule = parts[0].replace(/-/g, ""); // Enlever les tirets du matricule
-  const nomPrenom = parts.slice(1).join(" ");
-  const [nom, prenom] = nomPrenom.split(",").map((s) => s.trim());
+  const match: RegExpMatchArray | null = info.trim().match(/^(\d{3}-?\d{4})\s*-?\s*(.*)$/);
+  const matricule: string = (match ? match[1] : info.trim().split(" ")[0]).replace(/-/g, ""); // Enlever les tirets du matricule
+  const nomPrenom: string = match ? match[2] : info.trim().split(" ").slice(1).join(" ");
+  const [nom = "", prenom = ""] = nomPrenom.split(",").map((s: string) => s.trim());
 
   return { nom, prenom, matricule };
 }
