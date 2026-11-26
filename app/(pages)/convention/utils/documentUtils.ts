@@ -1,7 +1,7 @@
 import { createReport } from "docx-templates";
 import type { ConventionData, ProgramConfig } from "../types";
 import { parseDate, formatDateFrench, calculateWorkingDays } from "./dateUtils";
-import { CLAUSES } from "../constants";
+import { ADOBE_SIGN_TAGS, CLAUSES } from "../constants";
 
 /**
  * Convertit un type MIME en extension de fichier
@@ -120,6 +120,9 @@ export async function generateConventionDocument(
     },
     NOM_DIRECTEUR: signatureDirecteur.name,
     NOM_COORDONNATEUR: signatureCoordonnateur.name,
+
+    // Balises Adobe Acrobat Sign (champs de signature de l'entreprise et de l'étudiant)
+    ...ADOBE_SIGN_TAGS,
   };
 
   // Générer le document avec docx-templates
