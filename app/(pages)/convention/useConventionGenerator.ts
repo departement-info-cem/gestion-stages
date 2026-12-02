@@ -93,6 +93,7 @@ export function useConventionGenerator() {
           endDate: defaultEndDate,
         },
         mainFields: MAIN_FILE_FIELDS,
+        additionalFields: ADDITIONAL_FILE_FIELDS,
         selectedProgram,
         onProgress: addStatusMessage,
       });

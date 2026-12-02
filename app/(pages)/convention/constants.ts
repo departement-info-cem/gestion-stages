@@ -40,7 +40,7 @@ export const PROGRAMS: { [key: string]: ProgramConfig } = {
 };
 
 export const MAIN_FILE_FIELDS = [
-  { key: 'etudiant', label: 'Étudiant (Ex: 123-4567 Tremblay, Jonathan)' },
+  { key: 'etudiant', label: 'Étudiant (Ex: Tremblay, Jonathan)' },
   { key: 'entreprise', label: 'Entreprise' },
   { key: 'adresseEntreprise', label: 'Adresse du siège social de l\'entreprise?' },
   { key: 'nomRepresentant', label: 'Représentant de l\'entreprise' },
@@ -57,6 +57,7 @@ export const MAIN_FILE_FIELDS = [
 ];
 
 export const ADDITIONAL_FILE_FIELDS = [
+  { key: 'etudiant', label: 'Étudiant (Ex: Tremblay, Jonathan)' },
   { key: 'matricule', label: 'Matricule' },
   { key: 'superviseurAcademique', label: 'Superviseur académique' },
 ];

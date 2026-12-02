@@ -5,7 +5,6 @@ import { parseDate, formatDateFrench } from "./dateUtils";
 
 export function createEmptyMapping(): ColumnMapping {
   return {
-    matricule: "",
     name: "",
     supervisor: "",
   };

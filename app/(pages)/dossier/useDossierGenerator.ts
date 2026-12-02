@@ -43,7 +43,7 @@ export function useDossierGenerator() {
     const missing = REQUIRED_KEYS.filter((key) => !columnMapping[key]);
     if (missing.length) {
       throw new Error(
-        "Veuillez associer toutes les colonnes requises (matricule, nom, superviseur)."
+        "Veuillez associer toutes les colonnes requises (nom, superviseur)."
       );
     }
   }, [columnMapping]);

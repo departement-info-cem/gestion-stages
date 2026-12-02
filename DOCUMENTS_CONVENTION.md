@@ -10,7 +10,7 @@ Le fichier doit contenir les informations suivantes pour chaque étudiant/stage 
 
 | Champ | Description | Exemple |
 |-------|-------------|---------|
-| **Étudiant** | Format: `Matricule Nom, Prénom` | `123-4567 Tremblay, Marie` |
+| **Étudiant** | Format: `Nom, Prénom` | `Tremblay, Marie` |
 | **Entreprise** | Nom de l'entreprise | `Acme Corp` |
 | **Adresse du siège social** | Adresse complète | `123 rue Principale, Montréal, QC, H1A 1A1` |
 | **Représentant** | Nom de la personne qui signera | `Jean Dupont` |
@@ -26,10 +26,9 @@ Le fichier doit contenir les informations suivantes pour chaque étudiant/stage 
 
 ### Notes importantes
 
-- **Format étudiant**: Le champ étudiant DOIT être au format `Matricule Nom, Prénom` (ex: `123-4567 Tremblay, Marie`). 
-  - Le tiret au centre est important
-  - Le matricule doit être suivi d'un espace
+- **Format étudiant**: Le champ étudiant DOIT être au format `Nom, Prénom` (ex: `Tremblay, Marie` ou `Tremblay,Marie`).
   - Le nom et le prénom sont séparés par une virgule
+  - Le matricule n'y figure plus : il est pris dans la liste des étudiants
 - **Dates**: 
   - Format Excel (nombre) ou texte `YYYY-MM-DD`
   - Les dates seront formatées en français dans la convention
@@ -41,18 +40,22 @@ Le fichier doit contenir les informations suivantes pour chaque étudiant/stage 
 
 ## Liste des étudiants
 
-Le fichier permet d'ajouter des informations complémentaires à propos des étudiants, liées par le matricule.
+Le fichier permet d'ajouter des informations complémentaires à propos des étudiants, liées par le nom de l'étudiant.
 
 ### Colonnes supportées
 
 | Champ | Description | Exemple |
 |-------|-------------|---------|
-| **Matricule** | Doit correspondre exactement | `123-4567` |
+| **Étudiant** | Format: `Nom, Prénom` | `Tremblay, Marie` |
+| **Matricule** | Imprimé dans la convention | `123-4567` |
 | **Superviseur académique** | Nom du professeur | `Marie Bélanger` |
 | **Profil** | Code du profil (pour DEC) | `420.BA` |
 
 ### Notes importantes
 
-- **Matricule**: Clé de liaison avec le fichier principal - doit correspondre exactement
+- **Étudiant**: Clé de liaison avec le fichier principal. La comparaison ignore la casse, les accents et les espaces superflus, mais le nom et le prénom doivent être les mêmes dans les deux fichiers
+  - Les étudiants du fichier principal absents de cette liste sont ignorés et nommés dans les messages, pour repérer un nom mal orthographié
+  - Deux étudiants qui portent le même nom ne peuvent pas être départagés : leur convention n'est pas générée
+- **Matricule**: Imprimé dans la convention (les tirets sont retirés)
 - **Superviseur**: Enseignant qui supervisera le stagiaire
 - **Profil**: Remplace le nom du programme dans la convention (ex: 420.BA permet de spécifier 420.BA Techniques de l'informatique, profil Programmation)
