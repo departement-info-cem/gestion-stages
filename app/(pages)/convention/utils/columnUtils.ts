@@ -13,7 +13,13 @@ export function autoMapColumns(
 
   // Mapping des patterns communs basé sur le script Python
   const patterns: { [key: string]: RegExp[] } = {
-    etudiant: [/pour quel étudiant/i, /etudiant/i, /student/i],
+    // Ancrés pour ne pas prendre « Numéro Étudiant » (le matricule) ni le
+    // nom du représentant de l'entreprise
+    etudiant: [
+      /pour quel [ée]tudiant/i,
+      /^[ée]tudiant(e|\(e\))?s?$/i,
+      /^nom,?\s*(et\s*)?pr[ée]nom$/i,
+    ],
     entreprise: [/nom.*entreprise/i, /^entreprise$/i, /company/i],
     adresseEntreprise: [
       /adresse.*siège/i,

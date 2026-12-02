@@ -1,27 +1,16 @@
 import type { ColumnKey, ProgramOption } from "./types";
 
 export const COLUMN_LABELS: Record<ColumnKey, string> = {
-  matricule: "Matricule étudiant (Ex : 1525462)",
   name: "Nom, prénom (Ex : Monfarlo, Ti-jo)",
   supervisor: "Professeur superviseur (Ex : Édouard Montpetit)",
 };
 
 export const REQUIRED_KEYS: ColumnKey[] = [
-  "matricule",
   "name",
   "supervisor",
 ];
 
 export const COLUMN_KEYWORDS: Record<ColumnKey, string[]> = {
-  matricule: [
-    "matricule",
-    "matricule etudiant",
-    "id",
-    "identifiant",
-    "code permanent",
-    "student id",
-    "Numéro Étudiant"
-  ],
   name: [
     "nom",
     "prenom",
