@@ -1,7 +1,8 @@
 import { createReport } from "docx-templates";
 import type { ConventionData, ProgramConfig } from "../types";
 import { parseDate, formatDateFrench, calculateWorkingDays } from "./dateUtils";
-import { CLAUSES } from "../constants";
+import { ADOBE_SIGN_TAGS, CLAUSES } from "../constants";
+import { formatMontant } from "./stringUtils";
 
 /**
  * Convertit un type MIME en extension de fichier
@@ -85,7 +86,10 @@ export async function generateConventionDocument(
 
     // Stage
     nombreHeuresStage: programConfig.nbHeuresMinimumStage,
-    nombreSemaineStage: programConfig.nbSemaineStage,
+    // Dates hors normes (ex. stage prolongé) : nombre de semaines calculé à partir des dates
+    nombreSemaineStage: joursOuvrables > 0
+      ? Math.round(joursOuvrables / 5)
+      : programConfig.nbSemaineStage,
     nombreHeuresSemaine: convention.heuresParSemaine,
     nombreJoursOuvrables: joursOuvrables,
     MANDAT: convention.mandat,
@@ -100,7 +104,7 @@ export async function generateConventionDocument(
     // Clauses conditionnelles
     CLAUSE_1_4: clauses.CLAUSE_1_4.replace(
       "{SALAIRE_HORAIRE}",
-      String(convention.salaireHoraire || "")
+      formatMontant(convention.salaireHoraire)
     ),
     CLAUSE_1_5: clauses.CLAUSE_1_5,
     CLAUSE_1_6: clauses.CLAUSE_1_6,
@@ -120,6 +124,9 @@ export async function generateConventionDocument(
     },
     NOM_DIRECTEUR: signatureDirecteur.name,
     NOM_COORDONNATEUR: signatureCoordonnateur.name,
+
+    // Balises Adobe Acrobat Sign (champs de signature de l'entreprise et de l'étudiant)
+    ...ADOBE_SIGN_TAGS,
   };
 
   // Générer le document avec docx-templates

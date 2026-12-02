@@ -50,6 +50,14 @@ Les templates doivent contenir les placeholders suivants au format `{PLACEHOLDER
 - `{NOM_DIRECTEUR}` - Nom du directeur adjoint
 - `{NOM_COORDONNATEUR}` - Nom du coordonnateur
 
+### Balises Adobe Acrobat Sign
+Ces placeholders sont remplacés par des balises de texte Adobe Sign (`{{…_es_:signerN:…}}`). À l'envoi de l'accord, Adobe Sign les transforme automatiquement en champs : aucun champ à placer à la main.
+L'ordre des destinataires dans Adobe Sign doit être : 1. entreprise, 2. étudiant.
+- `{TAG_SIGNATURE_ENTREPRISE}`, `{TAG_VILLE_ENTREPRISE}`, `{TAG_DATE_ENTREPRISE}` - Signataire 1 (entreprise)
+- `{TAG_SIGNATURE_ETUDIANT}`, `{TAG_VILLE_ETUDIANT}`, `{TAG_DATE_ETUDIANT}` - Signataire 2 (étudiant)
+
+Les valeurs sont définies dans `app/(pages)/convention/constants.ts` (`ADOBE_SIGN_TAGS`). Elles ne peuvent pas être écrites directement dans le gabarit, car docx-templates utilise aussi les accolades.
+
 ## Types de templates
 
 ### ConventionDEC.docx
