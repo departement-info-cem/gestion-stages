@@ -1,6 +1,6 @@
 export type ProgramId = "dec-ti" | "dec-prog" | "aec-devweb" | "aec-ti";
 
-export type ColumnKey = "matricule" | "name" | "supervisor";
+export type ColumnKey = "name" | "supervisor";
 
 export type ProfileCode = "420.BA" | "420.BB" | "LEA.DY" | "LEA.A6";
 

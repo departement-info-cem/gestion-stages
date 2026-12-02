@@ -1,7 +1,7 @@
 import JSZip from "jszip";
 import { saveAs } from "file-saver";
 import * as XLSX from "xlsx";
-import type { ProgramConfig, ConventionData } from "../types";
+import type { ProgramConfig } from "../types";
 import { generateConventionData, generateConventionDocument, sanitizeFileName, validateColumnMapping } from "../utils";
 import type { ColumnMapperField } from "@/app/components/column-mapper/ColumnMapper";
 import { resolveAssetPath } from "@/app/utils/pathUtils";
@@ -25,6 +25,7 @@ export interface GenerateConventionsParams {
     endDate: string;
   };
   mainFields: readonly ColumnMapperField[];
+  additionalFields: readonly ColumnMapperField[];
   selectedProgram: string;
   onProgress: (type: 'success' | 'error' | 'warning', message: string) => void;
 }
@@ -42,6 +43,7 @@ export async function generateConventions(
     signatureCoordonnateur,
     defaultDates,
     mainFields,
+    additionalFields,
     selectedProgram,
     onProgress,
   } = params;
@@ -51,6 +53,24 @@ export async function generateConventions(
   if (!mainValidation.isValid) {
     throw new Error(
       `Colonnes manquantes: ${mainValidation.missingFields.join(", ")}`
+    );
+  }
+
+  // La liste des étudiants fournit le matricule et le superviseur académique,
+  // retrouvés par le nom de l'étudiant
+  if (!additionalWorksheet) {
+    throw new Error(
+      "Veuillez sélectionner le fichier de la liste des étudiants et un onglet"
+    );
+  }
+
+  const additionalValidation = validateColumnMapping(
+    additionalColumnMapping,
+    additionalFields
+  );
+  if (!additionalValidation.isValid) {
+    throw new Error(
+      `Colonnes manquantes (liste des étudiants): ${additionalValidation.missingFields.join(", ")}`
     );
   }
 
@@ -77,13 +97,14 @@ export async function generateConventions(
   const signatureCoordonnateurType = signatureCoordonnateur.image.type;
 
   // Générer les données
-  const conventions = generateConventionData(
+  const { conventions, warnings } = generateConventionData(
     mainWorksheet,
     mainColumnMapping,
     additionalWorksheet,
     additionalColumnMapping
   );
 
+  warnings.forEach((warning) => onProgress("warning", warning));
   onProgress("success", `${conventions.length} conventions à générer`);
 
   // Créer un ZIP

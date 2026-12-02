@@ -29,7 +29,8 @@ export interface SignatureData {
 }
 
 export interface ConventionData {
-  // Données étudiant (extraites du champ "Pour quel étudiant...")
+  // Données étudiant : le nom vient du champ "Pour quel étudiant..." et le
+  // matricule de la liste des étudiants, retrouvée par ce nom
   nom: string;
   prenom: string;
   matricule: string;
@@ -55,6 +56,22 @@ export interface ConventionData {
   // Données du fichier additionnel
   superviseurAcademique?: string;
   profil?: string;
+}
+
+/** Lignes de la liste des étudiants, retrouvables par le nom de l'étudiant */
+export interface StudentIndex {
+  /** Lignes indexées par clé de nom (voir `studentNameKey`) */
+  rows: Map<string, Record<string, unknown>>;
+  /** Noms présents plus d'une fois : impossible de savoir quelle ligne choisir */
+  duplicates: Set<string>;
+  /** Problèmes relevés en lisant la liste */
+  warnings: string[];
+}
+
+/** Conventions prêtes à générer et problèmes relevés en les préparant */
+export interface ConventionDataResult {
+  conventions: ConventionData[];
+  warnings: string[];
 }
 
 export interface StatusMessage {
