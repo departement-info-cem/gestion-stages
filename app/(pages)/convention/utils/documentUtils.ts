@@ -2,6 +2,7 @@ import { createReport } from "docx-templates";
 import type { ConventionData, ProgramConfig } from "../types";
 import { parseDate, formatDateFrench, calculateWorkingDays } from "./dateUtils";
 import { ADOBE_SIGN_TAGS, CLAUSES } from "../constants";
+import { formatMontant } from "./stringUtils";
 
 /**
  * Convertit un type MIME en extension de fichier
@@ -103,7 +104,7 @@ export async function generateConventionDocument(
     // Clauses conditionnelles
     CLAUSE_1_4: clauses.CLAUSE_1_4.replace(
       "{SALAIRE_HORAIRE}",
-      String(convention.salaireHoraire || "")
+      formatMontant(convention.salaireHoraire)
     ),
     CLAUSE_1_5: clauses.CLAUSE_1_5,
     CLAUSE_1_6: clauses.CLAUSE_1_6,
