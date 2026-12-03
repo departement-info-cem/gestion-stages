@@ -28,9 +28,48 @@ export interface SignatureData {
   signataireName: string;
 }
 
+/** Signature prête à insérer dans un document Word */
+export interface SignatureImage {
+  image: ArrayBuffer;
+  name: string;
+  mimeType: string;
+}
+
+/** Image au format attendu par docx-templates (dimensions en cm) */
+export interface WordImage {
+  width: number;
+  height: number;
+  data: Uint8Array;
+  extension: string;
+}
+
+/** Signatures du cégep imprimées dans les documents */
+export interface DocumentSignatures {
+  directeur: SignatureImage;
+  coordonnateur: SignatureImage;
+}
+
+/** Période de stage utilisée quand le fichier Excel ne donne pas de dates */
+export interface DefaultDates {
+  startDate: string;
+  endDate: string;
+}
+
+/** Document Word produit pour chaque étudiant */
+export interface StudentDocument {
+  /** Fin du nom de fichier, après le nom de l'étudiant */
+  suffix: string;
+  template: ArrayBuffer;
+}
+
+export type SignatureUploadHandler = (
+  file: File,
+  signataireName: string
+) => Promise<void>;
+
 export interface UseSignatureResult {
   signature: SignatureData;
-  handleSignatureUpload: (file: File, signataireName: string) => Promise<void>;
+  handleSignatureUpload: SignatureUploadHandler;
 }
 
 export interface ConventionData {

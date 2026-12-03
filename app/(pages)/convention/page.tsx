@@ -29,7 +29,8 @@ export default function ConventionPage() {
     additionalSheetColumns,
     additionalColumnMapping,
     additionalColumnSamples,
-    signatureDirecteur,
+    directeur,
+    coordonnateur,
     defaultStartDate,
     defaultEndDate,
     statusMessages,
@@ -41,7 +42,6 @@ export default function ConventionPage() {
     handleAdditionalFileUpload,
     handleAdditionalSheetSelect,
     handleAdditionalColumnMappingChange,
-    handleSignatureUpload,
     handleDefaultStartDateChange,
     handleDefaultEndDateChange,
     handleGenerate,
@@ -145,10 +145,10 @@ export default function ConventionPage() {
       {/* Étape 7 et 8 - Seulement si un fichier additionnel a été sélectionné */}
       {allMainColumnsMapped && additionalFile && (
         <div className={styles.grid}>
-          {/* Étape 7 - Signature */}
+          {/* Étape 7 - Signatures */}
           <SignatureSection
-            directeur={signatureDirecteur}
-            onSignatureUpload={handleSignatureUpload}
+            directeur={directeur}
+            coordonnateur={coordonnateur}
           />
 
           {/* Étape 8 - Génération */}

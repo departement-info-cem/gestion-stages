@@ -1,4 +1,18 @@
 /**
+ * Remplace les lettres accentuées et les ligatures par leur équivalent simple
+ * (« Lévesque » → « Levesque », « Lœuillet » → « Loeuillet »).
+ */
+export function removeAccents(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/œ/g, "oe")
+    .replace(/Œ/g, "Oe")
+    .replace(/æ/g, "ae")
+    .replace(/Æ/g, "Ae");
+}
+
+/**
  * Normalise un libellé pour la comparaison : minuscules, sans accents,
  * sans ponctuation, espaces simples.
  *
@@ -8,10 +22,7 @@
  * contact », que le mot-clé « courriel » ne pouvait plus reconnaître).
  */
 export function normalizeToken(value: string): string {
-  return value
-    .replace(/\u00a0/g, " ")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
+  return removeAccents(value.replace(/\u00a0/g, " "))
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, " ")
     .replace(/\s+/g, " ")

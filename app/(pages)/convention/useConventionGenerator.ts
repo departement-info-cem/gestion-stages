@@ -33,8 +33,13 @@ export function useConventionGenerator() {
     (message) => addStatusMessage('error', message)
   );
 
-  const { signature: signatureDirecteur, handleSignatureUpload } =
-    useSignature((message) => addStatusMessage('error', message));
+  const directeur = useSignature(
+    (message) => addStatusMessage('error', message)
+  );
+
+  const coordonnateur = useSignature(
+    (message) => addStatusMessage('error', message)
+  );
 
   // Gérer la sélection du programme
   const handleProgramSelect = useCallback(
@@ -80,10 +85,8 @@ export function useConventionGenerator() {
         mainColumnMapping: mainFile.columnMapping,
         additionalWorksheet: additionalFile.getWorksheet(),
         additionalColumnMapping: additionalFile.columnMapping,
-        signatureDirecteur: {
-          image: signatureDirecteur.image!,
-          signataireName: signatureDirecteur.signataireName,
-        },
+        signatureDirecteur: directeur.signature,
+        signatureCoordonnateur: coordonnateur.signature,
         defaultDates: {
           startDate: defaultStartDate,
           endDate: defaultEndDate,
@@ -107,7 +110,8 @@ export function useConventionGenerator() {
     programConfig,
     mainFile,
     additionalFile,
-    signatureDirecteur,
+    directeur.signature,
+    coordonnateur.signature,
     defaultStartDate,
     defaultEndDate,
     selectedProgram,
@@ -130,7 +134,8 @@ export function useConventionGenerator() {
     additionalSheetColumns: additionalFile.sheetColumns,
     additionalColumnMapping: additionalFile.columnMapping,
     additionalColumnSamples: additionalFile.columnSamples,
-    signatureDirecteur,
+    directeur,
+    coordonnateur,
     defaultStartDate,
     defaultEndDate,
     statusMessages,
@@ -144,7 +149,6 @@ export function useConventionGenerator() {
     handleAdditionalFileUpload: additionalFile.handleFileUpload,
     handleAdditionalSheetSelect: additionalFile.handleSheetSelect,
     handleAdditionalColumnMappingChange: additionalFile.handleColumnMappingChange,
-    handleSignatureUpload,
     handleDefaultStartDateChange,
     handleDefaultEndDateChange,
     handleGenerate,

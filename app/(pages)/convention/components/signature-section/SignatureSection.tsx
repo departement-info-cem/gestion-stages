@@ -1,81 +1,31 @@
-import { useState, type ChangeEvent } from 'react';
-import { SignatureData } from '../../types';
+import type { UseSignatureResult } from '../../types';
 import styles from './SignatureSection.module.css';
 import { SectionTile } from '@/app/components/section-tile/SectionTile';
+import { SignatureUpload } from './SignatureUpload';
 
 interface SignatureSectionProps {
-  directeur: SignatureData;
-  onSignatureUpload: (file: File, signataireName: string) => void;
+  directeur: UseSignatureResult;
+  coordonnateur: UseSignatureResult;
 }
 
-export function SignatureSection({
-  directeur,
-  onSignatureUpload,
-}: SignatureSectionProps) {
-  // État local pour le nom du signataire
-  const [directeurName, setDirecteurName] = useState<string>(directeur.signataireName || '');
-
-  const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const file: File | undefined = event.target.files?.[0];
-    if (file) {
-      onSignatureUpload(file, directeurName);
-    }
-  };
-
-  const handleNameBlur = () => {
-    // Mettre à jour le nom si une image existe
-    if (directeur.image) {
-      onSignatureUpload(directeur.image, directeurName);
-    }
-  };
-
+export function SignatureSection({ directeur, coordonnateur }: SignatureSectionProps) {
   return (
-    <SectionTile title="7. Téléversement de la signature">
+    <SectionTile title="7. Téléversement des signatures">
       <p className={styles.description}>
         Formats acceptés: PNG ou JPEG
       </p>
 
-      <div className={styles.signatureBlock}>
-        <h3 className={styles.signatureTitle}>Directeur adjoint</h3>
-
-        <div className={styles.inputGroup}>
-          <label htmlFor="directeur-file" className={styles.label}>
-            Image de la signature
-          </label>
-          <input
-            type="file"
-            id="directeur-file"
-            accept="image/png,image/jpeg,image/jpg"
-            onChange={handleFileChange}
-            className={styles.fileInput}
-          />
-        </div>
-
-        <div className={styles.inputGroup}>
-          <label htmlFor="directeur-name" className={styles.label}>
-            Nom complet du signataire
-          </label>
-          <input
-            type="text"
-            id="directeur-name"
-            value={directeurName}
-            onChange={(e) => setDirecteurName(e.target.value)}
-            onBlur={handleNameBlur}
-            placeholder="Ex: Jean Dupont"
-            className={styles.textInput}
-          />
-        </div>
-
-        {directeur.imageUrl && (
-          <div className={styles.preview}>
-            <p className={styles.previewLabel}>Aperçu:</p>
-            <img
-              src={directeur.imageUrl}
-              alt="Signature du directeur"
-              className={styles.previewImage}
-            />
-          </div>
-        )}
+      <div className={styles.signaturesGrid}>
+        <SignatureUpload
+          title="Directeur adjoint"
+          signature={directeur.signature}
+          onUpload={directeur.handleSignatureUpload}
+        />
+        <SignatureUpload
+          title="Coordination de stage"
+          signature={coordonnateur.signature}
+          onUpload={coordonnateur.handleSignatureUpload}
+        />
       </div>
     </SectionTile>
   );

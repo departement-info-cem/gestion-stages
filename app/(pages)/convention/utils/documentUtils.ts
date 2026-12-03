@@ -1,31 +1,26 @@
 import { createReport } from "docx-templates";
-import type { ConventionData, ProgramConfig } from "../types";
+import type {
+  ConventionData,
+  DefaultDates,
+  DocumentSignatures,
+  ProgramConfig,
+} from "../types";
 import { parseDate, formatDateFrench, calculateWorkingDays } from "./dateUtils";
 import { ADOBE_SIGN_TAGS, CLAUSES } from "../constants";
+import { addAdobeSignCheckboxes } from "./adobeSignCheckboxes";
+import { createWordImage } from "./wordImage";
 import { formatMontant } from "./stringUtils";
 
 /**
- * Convertit un type MIME en extension de fichier
+ * Génère un document Word (convention ou évaluation des risques) à partir de
+ * son gabarit. Tous les gabarits reçoivent les mêmes données.
  */
-function getExtensionFromMimeType(mimeType: string): string {
-  const mimeToExt: Record<string, string> = {
-    "image/png": ".png",
-    "image/jpeg": ".jpg",
-    "image/jpg": ".jpg",
-    "image/gif": ".gif",
-  };
-  return mimeToExt[mimeType] || ".png";
-}
-
-/**
- * Génère un fichier Word de convention avec docx-templates
- */
-export async function generateConventionDocument(
+export async function generateStudentDocument(
   convention: ConventionData,
   programConfig: ProgramConfig,
   templateBuffer: ArrayBuffer,
-  signatureDirecteur: { image: ArrayBuffer; name: string; mimeType: string },
-  defaultDates?: { startDate: string; endDate: string }
+  signatures: DocumentSignatures,
+  defaultDates?: DefaultDates
 ): Promise<Blob> {
   // Parser les dates
   let dateDebut = parseDate(convention.dateDebut);
@@ -108,16 +103,17 @@ export async function generateConventionDocument(
     CLAUSE_1_5: clauses.CLAUSE_1_5,
     CLAUSE_1_6: clauses.CLAUSE_1_6,
 
-    // Signature (format spécifique pour docx-templates)
-    SIGNATURE_DIRECTEUR: {
-      width: 4, // en cm
-      height: 1.5, // en cm
-      data: new Uint8Array(signatureDirecteur.image),
-      extension: getExtensionFromMimeType(signatureDirecteur.mimeType),
-    },
-    NOM_DIRECTEUR: signatureDirecteur.name,
+    // Cases cochées d'avance
+    CASE_REMUNERE: isRemunere ? "☒" : "☐",
+    CASE_NON_REMUNERE: isRemunere ? "☐" : "☒",
 
-    // Balises Adobe Acrobat Sign (champs de signature de l'entreprise et de l'étudiant)
+    // Signatures du cégep
+    SIGNATURE_DIRECTEUR: createWordImage(signatures.directeur),
+    NOM_DIRECTEUR: signatures.directeur.name,
+    SIGNATURE_COORDONNATEUR: createWordImage(signatures.coordonnateur),
+    NOM_COORDONNATEUR: signatures.coordonnateur.name,
+
+    // Balises Adobe Acrobat Sign (champs remplis par l'entreprise et l'étudiant)
     ...ADOBE_SIGN_TAGS,
   };
 
@@ -127,9 +123,8 @@ export async function generateConventionDocument(
     data: templateData,
     cmdDelimiter: ["{", "}"],
     processLineBreaks: true,
+    processLineBreaksAsNewText: true,
   });
 
-  return new Blob([new Uint8Array(report)], {
-    type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-  });
+  return addAdobeSignCheckboxes(report);
 }

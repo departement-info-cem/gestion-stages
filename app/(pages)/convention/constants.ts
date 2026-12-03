@@ -39,6 +39,10 @@ export const PROGRAMS: { [key: string]: ProgramConfig } = {
   },
 };
 
+/** Grille d'analyse des risques (CNESST), commune à tous les programmes */
+export const EVALUATION_RISQUES_TEMPLATE_PATH: string =
+  '/templates/convention/EvaluationRisques.docx';
+
 export const MAIN_FILE_FIELDS = [
   { key: 'etudiant', label: 'Étudiant (Ex: Tremblay, Jonathan)' },
   { key: 'entreprise', label: 'Entreprise' },
@@ -76,17 +80,30 @@ export const CLAUSES = {
   },
 };
 
+/**
+ * Champ de texte de plusieurs lignes, facultatif, rempli par l'entreprise.
+ * Les espaces avant « }} » élargissent le champ.
+ */
+function textAreaTag(name: string, lines: number, padding: number): string {
+  return `{{${name}_es_:signer1:multiline(${lines})${" ".repeat(padding)}}}`;
+}
+
 // Balises de texte Adobe Acrobat Sign.
 // Adobe Sign les convertit automatiquement en champs à l'envoi de l'accord.
 // signer1 = premier destinataire (entreprise), signer2 = deuxième destinataire (étudiant).
 // La largeur du champ correspond à la longueur de la balise.
 // Elles sont injectées comme valeurs (et non écrites dans le gabarit) parce que
 // docx-templates utilise aussi les accolades comme délimiteurs.
-export const ADOBE_SIGN_TAGS = {
+export const ADOBE_SIGN_TAGS: Record<string, string> = {
   TAG_SIGNATURE_ENTREPRISE: "{{Sig1_es_:signer1:signature}}",
   TAG_VILLE_ENTREPRISE: "{{*Ville1_es_:signer1}}",
   TAG_DATE_ENTREPRISE: "{{Dte1_es_:signer1:date}}",
   TAG_SIGNATURE_ETUDIANT: "{{Sig2_es_:signer2:signature}}",
   TAG_VILLE_ETUDIANT: "{{*Ville2_es_:signer2}}",
   TAG_DATE_ETUDIANT: "{{Dte2_es_:signer2:date}}",
+
+  // Évaluation des risques, remplie et signée par l'entreprise
+  TAG_SIGNATURE_RISQUES: "{{Sig3_es_:signer1:signature}}",
+  TAG_TACHES_EXCLUES: textAreaTag("TachesExclues", 6, 65),
+  TAG_POLITIQUES_SST: textAreaTag("PolitiquesSST", 14, 100),
 };
