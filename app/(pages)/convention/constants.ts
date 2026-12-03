@@ -104,6 +104,6 @@ export const ADOBE_SIGN_TAGS: Record<string, string> = {
 
   // Évaluation des risques, remplie et signée par l'entreprise
   TAG_SIGNATURE_RISQUES: "{{Sig3_es_:signer1:signature}}",
-  TAG_TACHES_EXCLUES: textAreaTag("TachesExclues", 6, 65),
+  TAG_TACHES_EXCLUES: textAreaTag("TachesExclues", 3, 65),
   TAG_POLITIQUES_SST: textAreaTag("PolitiquesSST", 14, 100),
 };
