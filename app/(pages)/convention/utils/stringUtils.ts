@@ -1,8 +1,13 @@
+import { removeAccents } from "@/app/utils/stringUtils";
+
 /**
- * Nettoie un nom de fichier pour éviter les caractères invalides
+ * Nettoie un nom de fichier : accents et apostrophes retirés, espaces
+ * remplacés par « _ » (« D'Amours Côté » → « DAmours_Cote »)
  */
 export function sanitizeFileName(fileName: string): string {
-  return fileName.replace(/[^a-zA-Z0-9_-]/g, "_");
+  return removeAccents(fileName.trim())
+    .replace(/\s+/g, "_")
+    .replace(/[^a-zA-Z0-9_-]/g, "");
 }
 
 const MONTANT_FORMAT: Intl.NumberFormat = new Intl.NumberFormat("fr-CA", {

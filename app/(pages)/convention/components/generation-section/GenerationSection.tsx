@@ -15,14 +15,14 @@ export function GenerationSection({
   onGenerate,
 }: GenerationSectionProps) {
   return (
-    <SectionTile title="8. Génération des conventions">
+    <SectionTile title="8. Génération des documents">
       <button
         type="button"
         onClick={onGenerate}
         disabled={isGenerating}
         className={styles.generateButton}
       >
-        {isGenerating ? 'Génération en cours...' : 'Générer les conventions'}
+        {isGenerating ? 'Génération en cours...' : 'Générer les documents'}
       </button>
 
       <div className={styles.infoBox}>

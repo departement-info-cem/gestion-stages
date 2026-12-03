@@ -1,8 +1,16 @@
 import JSZip from "jszip";
 import { saveAs } from "file-saver";
 import * as XLSX from "xlsx";
-import type { ProgramConfig } from "../types";
-import { generateConventionData, generateConventionDocument, sanitizeFileName, validateColumnMapping } from "../utils";
+import type {
+  DefaultDates,
+  DocumentSignatures,
+  ProgramConfig,
+  SignatureData,
+  SignatureImage,
+  StudentDocument,
+} from "../types";
+import { EVALUATION_RISQUES_TEMPLATE_PATH } from "../constants";
+import { generateConventionData, generateStudentDocument, sanitizeFileName, validateColumnMapping } from "../utils";
 import type { ColumnMapperField } from "@/app/components/column-mapper/ColumnMapper";
 import { resolveAssetPath } from "@/app/utils/pathUtils";
 
@@ -12,18 +20,39 @@ export interface GenerateConventionsParams {
   mainColumnMapping: { [key: string]: string };
   additionalWorksheet: XLSX.WorkSheet | null;
   additionalColumnMapping: { [key: string]: string };
-  signatureDirecteur: {
-    image: File;
-    signataireName: string;
-  };
-  defaultDates: {
-    startDate: string;
-    endDate: string;
-  };
+  signatureDirecteur: SignatureData;
+  signatureCoordonnateur: SignatureData;
+  defaultDates: DefaultDates;
   mainFields: readonly ColumnMapperField[];
   additionalFields: readonly ColumnMapperField[];
   selectedProgram: string;
   onProgress: (type: 'success' | 'error' | 'warning', message: string) => void;
+}
+
+async function loadTemplate(path: string): Promise<ArrayBuffer> {
+  const response: Response = await fetch(resolveAssetPath(path));
+  if (!response.ok) {
+    throw new Error(`Erreur lors du chargement du gabarit ${path}`);
+  }
+  return response.arrayBuffer();
+}
+
+/** Vérifie qu'une signature est complète et charge son image */
+async function loadSignature(
+  signature: SignatureData,
+  role: string
+): Promise<SignatureImage> {
+  if (!signature.image) {
+    throw new Error(`Veuillez téléverser la signature : ${role}`);
+  }
+  if (!signature.signataireName) {
+    throw new Error(`Veuillez entrer le nom du signataire : ${role}`);
+  }
+  return {
+    image: await signature.image.arrayBuffer(),
+    name: signature.signataireName,
+    mimeType: signature.image.type,
+  };
 }
 
 export async function generateConventions(
@@ -36,6 +65,7 @@ export async function generateConventions(
     additionalWorksheet,
     additionalColumnMapping,
     signatureDirecteur,
+    signatureCoordonnateur,
     defaultDates,
     mainFields,
     additionalFields,
@@ -69,25 +99,17 @@ export async function generateConventions(
     );
   }
 
-  if (!signatureDirecteur.image) {
-    throw new Error("Veuillez téléverser la signature du directeur adjoint");
-  }
+  const signatures: DocumentSignatures = {
+    directeur: await loadSignature(signatureDirecteur, "directeur adjoint"),
+    coordonnateur: await loadSignature(signatureCoordonnateur, "coordination de stage"),
+  };
 
-  if (!signatureDirecteur.signataireName) {
-    throw new Error("Veuillez entrer le nom du signataire");
-  }
-
-  // Charger le template
-  const templateUrl = resolveAssetPath(programConfig.templatePath);
-  const templateResponse = await fetch(templateUrl);
-  if (!templateResponse.ok) {
-    throw new Error("Erreur lors du chargement du template");
-  }
-  const templateBuffer = await templateResponse.arrayBuffer();
-
-  // Charger la signature avec son type MIME
-  const signatureDirecteurBuffer = await signatureDirecteur.image.arrayBuffer();
-  const signatureDirecteurType = signatureDirecteur.image.type;
+  // Le nom de fichier commence par celui de l'étudiant : ses documents se
+  // suivent donc dans l'ordre alphabétique
+  const documents: StudentDocument[] = [
+    { suffix: "CNESST", template: await loadTemplate(EVALUATION_RISQUES_TEMPLATE_PATH) },
+    { suffix: "Convention", template: await loadTemplate(programConfig.templatePath) },
+  ];
 
   // Générer les données
   const { conventions, warnings } = generateConventionData(
@@ -98,36 +120,34 @@ export async function generateConventions(
   );
 
   warnings.forEach((warning) => onProgress("warning", warning));
-  onProgress("success", `${conventions.length} conventions à générer`);
+  onProgress("success", `${conventions.length} étudiant(s), ${documents.length} documents chacun`);
 
   // Créer un ZIP
   const zip = new JSZip();
 
-  // Générer chaque convention
+  // Générer les documents de chaque étudiant
   for (let i = 0; i < conventions.length; i++) {
     const convention = conventions[i];
 
     try {
-      const docBlob = await generateConventionDocument(
-        convention,
-        programConfig,
-        templateBuffer,
-        {
-          image: signatureDirecteurBuffer,
-          name: signatureDirecteur.signataireName,
-          mimeType: signatureDirecteurType,
-        },
-        defaultDates
-      );
-
-      const fileName = `Convention_${sanitizeFileName(
+      const studentFileName: string = `${sanitizeFileName(
         convention.nom
-      )}_${sanitizeFileName(convention.prenom)}.docx`;
-      zip.file(fileName, docBlob);
+      )}_${sanitizeFileName(convention.prenom)}`;
+
+      for (const { suffix, template } of documents) {
+        const docBlob: Blob = await generateStudentDocument(
+          convention,
+          programConfig,
+          template,
+          signatures,
+          defaultDates
+        );
+        zip.file(`${studentFileName}_${suffix}.docx`, docBlob);
+      }
 
       onProgress(
         "success",
-        `Convention générée: ${convention.nom}, ${convention.prenom}`
+        `Documents générés: ${convention.nom}, ${convention.prenom}`
       );
     } catch (error) {
       onProgress(
@@ -145,5 +165,5 @@ export async function generateConventions(
     `Conventions_${selectedProgram}_${new Date().toISOString().split("T")[0]}.zip`
   );
 
-  onProgress("success", "Toutes les conventions ont été générées avec succès!");
+  onProgress("success", "Génération terminée!");
 }

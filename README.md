@@ -31,7 +31,7 @@ Structure des dossier :
 
 ### Convention
 
-Générer les conventions de stage à signer par les différents partis : Direction du CÉGEP, Étudiant, Représentant de l'entreprise.
+Générer, pour chaque étudiant, la convention de stage à signer par les différents partis (Direction du CÉGEP, Étudiant, Représentant de l'entreprise) et l'évaluation des risques CNESST à signer par la coordination de stage et l'entreprise.
 
 Nécessite 2 documents Excel qui contiennent plusieurs informations. Référez vous au document [DOCUMENTS_CONVENTION](https://github.com/departement-info-cem/gestion-stages/blob/main/DOCUMENTS_CONVENTION.md) pour mieux comprendre ce qui doit être fourni comme information.
 

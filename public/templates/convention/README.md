@@ -47,12 +47,15 @@ Les templates doivent contenir les placeholders suivants au format `{PLACEHOLDER
 ### Signatures
 - `{SIGNATURE_DIRECTEUR}` - Image de la signature du directeur adjoint
 - `{NOM_DIRECTEUR}` - Nom du directeur adjoint
+- `{SIGNATURE_COORDONNATEUR}` - Image de la signature de la coordination de stage
+- `{NOM_COORDONNATEUR}` - Nom du signataire de la coordination de stage
 
 ### Balises Adobe Acrobat Sign
 Ces placeholders sont remplacés par des balises de texte Adobe Sign (`{{…_es_:signerN:…}}`). À l'envoi de l'accord, Adobe Sign les transforme automatiquement en champs : aucun champ à placer à la main.
 L'ordre des destinataires dans Adobe Sign doit être : 1. entreprise, 2. étudiant.
 - `{TAG_SIGNATURE_ENTREPRISE}`, `{TAG_VILLE_ENTREPRISE}`, `{TAG_DATE_ENTREPRISE}` - Signataire 1 (entreprise)
 - `{TAG_SIGNATURE_ETUDIANT}`, `{TAG_VILLE_ETUDIANT}`, `{TAG_DATE_ETUDIANT}` - Signataire 2 (étudiant)
+- `{TAG_SIGNATURE_RISQUES}`, `{TAG_TACHES_EXCLUES}`, `{TAG_POLITIQUES_SST}` - Évaluation des risques (entreprise)
 
 Les valeurs sont définies dans `app/(pages)/convention/constants.ts` (`ADOBE_SIGN_TAGS`). Elles ne peuvent pas être écrites directement dans le gabarit, car docx-templates utilise aussi les accolades.
 
@@ -63,6 +66,12 @@ Template pour les programmes DEC (Techniques de l'informatique, Cybersécurité)
 
 ### ConventionAEC.docx
 Template pour les programmes AEC (Développement Web, TI, Programmation)
+
+### EvaluationRisques.docx
+Grille d'analyse et de suivi de la santé et la sécurité (CNESST), commune à tous les programmes. Elle est envoyée avec la convention.
+
+- **Cases à cocher Word** : converties automatiquement en cases Adobe Sign, que l'entreprise coche en ligne. Pour en ajouter une, il suffit d'insérer une case à cocher Word (onglet Développeur).
+- **Cases cochées d'avance** (section 1) : ce sont de simples caractères `☒` et `☐`, à modifier directement dans le gabarit. `{CASE_REMUNERE}` et `{CASE_NON_REMUNERE}` dépendent du salaire.
 
 ## Notes importantes
 
