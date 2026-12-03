@@ -46,9 +46,7 @@ Les templates doivent contenir les placeholders suivants au format `{PLACEHOLDER
 
 ### Signatures
 - `{SIGNATURE_DIRECTEUR}` - Image de la signature du directeur adjoint
-- `{SIGNATURE_COORDONNATEUR}` - Image de la signature du coordonnateur
 - `{NOM_DIRECTEUR}` - Nom du directeur adjoint
-- `{NOM_COORDONNATEUR}` - Nom du coordonnateur
 
 ### Balises Adobe Acrobat Sign
 Ces placeholders sont remplacés par des balises de texte Adobe Sign (`{{…_es_:signerN:…}}`). À l'envoi de l'accord, Adobe Sign les transforme automatiquement en champs : aucun champ à placer à la main.
