@@ -25,7 +25,6 @@ export async function generateConventionDocument(
   programConfig: ProgramConfig,
   templateBuffer: ArrayBuffer,
   signatureDirecteur: { image: ArrayBuffer; name: string; mimeType: string },
-  signatureCoordonnateur: { image: ArrayBuffer; name: string; mimeType: string },
   defaultDates?: { startDate: string; endDate: string }
 ): Promise<Blob> {
   // Parser les dates
@@ -109,21 +108,14 @@ export async function generateConventionDocument(
     CLAUSE_1_5: clauses.CLAUSE_1_5,
     CLAUSE_1_6: clauses.CLAUSE_1_6,
 
-    // Signatures (format spécifique pour docx-templates)
+    // Signature (format spécifique pour docx-templates)
     SIGNATURE_DIRECTEUR: {
       width: 4, // en cm
       height: 1.5, // en cm
       data: new Uint8Array(signatureDirecteur.image),
       extension: getExtensionFromMimeType(signatureDirecteur.mimeType),
     },
-    SIGNATURE_COORDONNATEUR: {
-      width: 4,
-      height: 1.5,
-      data: new Uint8Array(signatureCoordonnateur.image),
-      extension: getExtensionFromMimeType(signatureCoordonnateur.mimeType),
-    },
     NOM_DIRECTEUR: signatureDirecteur.name,
-    NOM_COORDONNATEUR: signatureCoordonnateur.name,
 
     // Balises Adobe Acrobat Sign (champs de signature de l'entreprise et de l'étudiant)
     ...ADOBE_SIGN_TAGS,

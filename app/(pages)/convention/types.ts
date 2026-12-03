@@ -28,6 +28,11 @@ export interface SignatureData {
   signataireName: string;
 }
 
+export interface UseSignatureResult {
+  signature: SignatureData;
+  handleSignatureUpload: (file: File, signataireName: string) => Promise<void>;
+}
+
 export interface ConventionData {
   // Données étudiant : le nom vient du champ "Pour quel étudiant..." et le
   // matricule de la liste des étudiants, retrouvée par ce nom

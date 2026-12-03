@@ -5,7 +5,7 @@ import type { ProgramConfig } from './types';
 import { MAIN_FILE_FIELDS, ADDITIONAL_FILE_FIELDS } from './constants';
 import { useStatusMessages } from './hooks/useStatusMessages';
 import { useExcelFile } from './hooks/useExcelFile';
-import { useSignatures } from './hooks/useSignatures';
+import { useSignature } from './hooks/useSignature';
 import { generateConventions } from './services/generateConventions';
 
 export function useConventionGenerator() {
@@ -33,8 +33,8 @@ export function useConventionGenerator() {
     (message) => addStatusMessage('error', message)
   );
 
-  const { signatureDirecteur, signatureCoordonnateur, handleSignatureUpload } =
-    useSignatures((message) => addStatusMessage('error', message));
+  const { signature: signatureDirecteur, handleSignatureUpload } =
+    useSignature((message) => addStatusMessage('error', message));
 
   // Gérer la sélection du programme
   const handleProgramSelect = useCallback(
@@ -84,10 +84,6 @@ export function useConventionGenerator() {
           image: signatureDirecteur.image!,
           signataireName: signatureDirecteur.signataireName,
         },
-        signatureCoordonnateur: {
-          image: signatureCoordonnateur.image!,
-          signataireName: signatureCoordonnateur.signataireName,
-        },
         defaultDates: {
           startDate: defaultStartDate,
           endDate: defaultEndDate,
@@ -112,7 +108,6 @@ export function useConventionGenerator() {
     mainFile,
     additionalFile,
     signatureDirecteur,
-    signatureCoordonnateur,
     defaultStartDate,
     defaultEndDate,
     selectedProgram,
@@ -136,7 +131,6 @@ export function useConventionGenerator() {
     additionalColumnMapping: additionalFile.columnMapping,
     additionalColumnSamples: additionalFile.columnSamples,
     signatureDirecteur,
-    signatureCoordonnateur,
     defaultStartDate,
     defaultEndDate,
     statusMessages,

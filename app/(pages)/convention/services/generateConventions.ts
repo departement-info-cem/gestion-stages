@@ -16,10 +16,6 @@ export interface GenerateConventionsParams {
     image: File;
     signataireName: string;
   };
-  signatureCoordonnateur: {
-    image: File;
-    signataireName: string;
-  };
   defaultDates: {
     startDate: string;
     endDate: string;
@@ -40,7 +36,6 @@ export async function generateConventions(
     additionalWorksheet,
     additionalColumnMapping,
     signatureDirecteur,
-    signatureCoordonnateur,
     defaultDates,
     mainFields,
     additionalFields,
@@ -74,12 +69,12 @@ export async function generateConventions(
     );
   }
 
-  if (!signatureDirecteur.image || !signatureCoordonnateur.image) {
-    throw new Error("Veuillez téléverser les deux signatures");
+  if (!signatureDirecteur.image) {
+    throw new Error("Veuillez téléverser la signature du directeur adjoint");
   }
 
-  if (!signatureDirecteur.signataireName || !signatureCoordonnateur.signataireName) {
-    throw new Error("Veuillez entrer les noms des signataires");
+  if (!signatureDirecteur.signataireName) {
+    throw new Error("Veuillez entrer le nom du signataire");
   }
 
   // Charger le template
@@ -90,11 +85,9 @@ export async function generateConventions(
   }
   const templateBuffer = await templateResponse.arrayBuffer();
 
-  // Charger les signatures avec leur type MIME
+  // Charger la signature avec son type MIME
   const signatureDirecteurBuffer = await signatureDirecteur.image.arrayBuffer();
-  const signatureCoordonnateurBuffer = await signatureCoordonnateur.image.arrayBuffer();
   const signatureDirecteurType = signatureDirecteur.image.type;
-  const signatureCoordonnateurType = signatureCoordonnateur.image.type;
 
   // Générer les données
   const { conventions, warnings } = generateConventionData(
@@ -123,11 +116,6 @@ export async function generateConventions(
           image: signatureDirecteurBuffer,
           name: signatureDirecteur.signataireName,
           mimeType: signatureDirecteurType,
-        },
-        {
-          image: signatureCoordonnateurBuffer,
-          name: signatureCoordonnateur.signataireName,
-          mimeType: signatureCoordonnateurType,
         },
         defaultDates
       );
